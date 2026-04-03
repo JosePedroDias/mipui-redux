@@ -77,6 +77,24 @@ function parseKey(k) {
     }
 }
 
+export function updateBBox(o, k) {
+    const v = o.content[k];
+    if (!v) return;
+    let [from, to] = parseKey(k);
+    let [x, y] = from;
+    let [x1, y1] = to || from;
+    let ex = x1;
+    let ey = y1;
+    for (let l in v) {
+        if (v[l] && typeof v[l] === 'object' && v[l].e) {
+            const [nex, ney] = unserializeCoords(v[l].e);
+            if (nex > ex) ex = nex;
+            if (ney > ey) ey = ney;
+        }
+    }
+    v._bbox = [x, y, ex, ey];
+}
+
 export function process(o) {
     const limits = [
         [1000, -1000],
@@ -105,12 +123,13 @@ export function process(o) {
         if (to) {
             updateLimits(to);
         }
-        const v = o.content[k];
+        let v = o.content[k];
         if (Array.isArray(v)) {
-            const v2 = arrayToObject(v);
-            o.content[k] = v2;
+            v = arrayToObject(v);
+            o.content[k] = v;
         }
-        onValue(o.content[k]);
+        onValue(v);
+        updateBBox(o, k);
     }
 
     o.props.t = limits[1][0];
@@ -131,14 +150,24 @@ export function getOffsetAndSize(map) {
     return [offset, size];
 }
 
-export function iterate(o, cb) {
+export function iterate(o, cb, range) {
     const keys = Object.keys(o.content);
     for (let k of keys) {
+        const v = o.content[k];
+        if (range && !v._bbox) {
+            updateBBox(o, k);
+        }
+        if (range && v._bbox) {
+            const [x, y, ex, ey] = v._bbox;
+            if (ex < range.minX || x > range.maxX || ey < range.minY || y > range.maxY) {
+                continue;
+            }
+        }
         let [from, to] = parseKey(k);
         let delta;
         if (to) {
             delta = fromToToCoors(from, to);
         }
-        cb(from, delta, o.content[k]);
+        cb(from, delta, v);
     }
 }

@@ -50,6 +50,24 @@ async function go() {
     function render() {
         const [offset, size] = getOffsetAndSize(map);
 
+        // Calculate visible range in map coordinates
+        const minMX = (0 - W / 2) / Z - O[0] + (size[0] * S) / 2;
+        const maxMX = (W - W / 2) / Z - O[0] + (size[0] * S) / 2;
+        const minMY = (0 - H / 2) / Z - O[1] + (size[1] * S) / 2;
+        const maxMY = (H - H / 2) / Z - O[1] + (size[1] * S) / 2;
+        
+        const minIX = Math.floor(minMX / S) + offset[0];
+        const maxIX = Math.floor(maxMX / S) + offset[0];
+        const minIY = Math.floor(minMY / S) + offset[1];
+        const maxIY = Math.floor(maxMY / S) + offset[1];
+        
+        const visibleRange = {
+            minX: minIX - 1,
+            maxX: maxIX + 1,
+            minY: minIY - 1,
+            maxY: maxIY + 1
+        };
+
         // Clear with black to create the "outside map" effect
         ctx.fillStyle = BG_COLOR;
         ctx.fillRect(0, 0, canvasEl.width, canvasEl.height);
@@ -73,7 +91,7 @@ async function go() {
         for (let l of RENDER_ORDER) {
             // Text layer (4) is always shown for admin, but can be hidden for clients
             if (l === 4 && !admin && !showText) continue;
-            drawMap(ctx, offset, map, l, admin);
+            drawMap(ctx, offset, map, l, admin, visibleRange);
         }
         //drawGrid(ctx, size);
 
@@ -240,7 +258,7 @@ async function go() {
             const ts = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
             const filename = `auto_${ts}.mipui`;
             process(map); // to update size, ie, tblr props
-            const blob = new Blob([JSON.stringify(map)], {type: 'application/json'});
+            const blob = new Blob([JSON.stringify(map, (k, v) => k === '_bbox' ? undefined : v)], {type: 'application/json'});
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
