@@ -80,6 +80,8 @@ function parseKey(k) {
 // Internal WeakMap to store bounding boxes without polluting the map data
 const BBOXES = new WeakMap();
 
+const acceptedKeys = new Set(['k', 'v', 't', 'i', 's', 'e', 'r']);
+
 export function process(o) {
     const limits = [
         [1000, -1000],
@@ -96,12 +98,31 @@ export function process(o) {
     const keys = Object.keys(o.content);
     const layers = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
 
-    function onValue(v) {
-        if (typeof v !== 'object') {
-            console.warn('unexpected value', v);
+    function onValue(value) {
+        if (typeof value !== 'object') {
+            console.warn('unexpected value', value);
             throw new Error('unexpected value');
         }
+
+        const keysToDelete = [];
+        for (let [k, v] of Object.entries(value)) {
+            if (!isFinite(k) || k % 1 !== 0 || k < 0 || k > 8) {
+                keysToDelete.push(k);
+                continue;
+            }
+            for (let k2 of Object.keys(v)) {
+                if (!acceptedKeys.has(k2)) {
+                    delete v[k2];
+                    //console.warn(`deleting k2 ${k2}`);
+                }
+            }
+        }
+        for (let k of keysToDelete) {
+            delete value[k];
+            //console.warn(`deleting k ${k}`);
+        }
     }
+
 
     for (let k of keys) {
         let v = o.content[k];
@@ -109,6 +130,7 @@ export function process(o) {
             v = arrayToObject(v);
             o.content[k] = v;
         }
+
         onValue(v);
 
         let [from, to] = parseKey(k);
