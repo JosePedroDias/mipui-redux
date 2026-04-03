@@ -56,6 +56,7 @@ export class HUD {
         this.selectedImagePath = imageToImagePath(IMAGES[0]);
         this.selectEl = undefined;
         this.imageSelectEl = undefined;
+        this.nameInputEl = undefined;
         this.createUI();
     }
 
@@ -128,7 +129,31 @@ export class HUD {
         };
         hud.appendChild(rotBtn);
 
+        const nameLabel = document.createElement('label');
+        nameLabel.innerText = ' map name: ';
+        nameLabel.style.marginLeft = '15px';
+        hud.appendChild(nameLabel);
+
+        const nameInput = document.createElement('input');
+        this.nameInputEl = nameInput;
+        nameInput.type = 'text';
+        nameInput.value = this.map.props.n || '';
+        nameInput.oninput = (e) => {
+            this.map.props.n = e.target.value;
+        };
+        nameInput.onkeydown = (e) => {
+            e.stopPropagation();
+        };
+        hud.appendChild(nameInput);
+
         document.body.appendChild(hud);
+    }
+
+    updateMap(newMap) {
+        this.map = newMap;
+        if (this.nameInputEl) {
+            this.nameInputEl.value = this.map.props.n || '';
+        }
     }
 
     _unsetCell(key) {

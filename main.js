@@ -271,7 +271,8 @@ async function go() {
             const pad = (n) => String(n).padStart(2, '0');
             const now = new Date();
             const ts = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
-            const filename = `auto_${ts}.mipui`;
+            const mapName = (map.props.n || 'map').replace(/\s+/g, '_');
+            const filename = `${mapName}_${ts}.mipui`;
             layers = process(map); // to update size, ie, tblr props
             const blob = new Blob([JSON.stringify(map)], {type: 'application/json'});
             const url = URL.createObjectURL(blob);
@@ -292,7 +293,7 @@ async function go() {
                 reader.onload = (re) => {
                     map = JSON.parse(re.target.result);
                     layers = process(map);
-                    if (hud) hud.map = map;
+                    if (hud) hud.updateMap(map);
                     requestRender();
                 };
                 reader.readAsText(file);
