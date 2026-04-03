@@ -20,13 +20,24 @@ export class HUD {
         this.render = renderCb;
         this.selectedLayer = 1; // Default to Walls
         this.selectedRotationIndex = 0;
+        this.selectedImagePath = 'assets/wyvern.svg';
         this.selectEl = undefined;
+        this.imageSelectEl = undefined;
         this.createUI();
     }
 
     selectLayer(index) {
         this.selectedLayer = index;
         this.selectEl.value = index;
+        this._updateImageSelectVisibility();
+    }
+
+    _updateImageSelectVisibility() {
+        if (this.selectedLayer === 2) {
+            this.imageSelectEl.style.display = 'inline-block';
+        } else {
+            this.imageSelectEl.style.display = 'none';
+        }
     }
 
     createUI() {
@@ -49,8 +60,57 @@ export class HUD {
 
         select.onchange = (e) => {
             this.selectedLayer = parseInt(e.target.value);
+            this._updateImageSelectVisibility();
         };
         hud.appendChild(select);
+
+        // Image Selector
+        const imageSelect = document.createElement('select');
+        this.imageSelectEl = imageSelect;
+        imageSelect.style.marginLeft = '10px';
+        imageSelect.style.display = 'none';
+        
+        const IMAGES = [
+            'armor.svg',
+            'axe.svg',
+            'bag.svg',
+            'book.svg',
+            'bush.svg',
+            'coin.svg',
+            'fire.svg',
+            'fish.svg',
+            'grave.svg',
+            'helmet.svg',
+            'meat.svg',
+            'monster.svg',
+            'orc.svg',
+            'potion.svg',
+            'skull.svg',
+            'spell.svg',
+            'spider.svg',
+            'sword.svg',
+            'tomb.svg',
+            'trap.svg',
+            'treasure.svg',
+            'tree.svg',
+            'vase.svg',
+            'vial1.svg',
+            'vial2.svg',
+            'witch-hat.svg',
+        ];
+
+        IMAGES.forEach(img => {
+            const opt = document.createElement('option');
+            opt.value = `assets/${img}`;
+            opt.innerText = img.replace('.svg', '');
+            if (opt.value === this.selectedImagePath) opt.selected = true;
+            imageSelect.appendChild(opt);
+        });
+
+        imageSelect.onchange = (e) => {
+            this.selectedImagePath = e.target.value;
+        };
+        hud.appendChild(imageSelect);
 
         // Rotation Button
         const rotBtn = document.createElement('button');
@@ -125,7 +185,7 @@ export class HUD {
             if (rotation) layerContent.r = rotation;
             
             if (this.selectedLayer === 2) {
-                layerContent.i = 'assets/wyvern.svg';
+                layerContent.i = this.selectedImagePath;
             }
             cell[this.selectedLayer] = layerContent;
 

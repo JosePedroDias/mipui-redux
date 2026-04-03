@@ -22,7 +22,7 @@ export const MATERIALS = {
         "alpha": 0.5
     },
     "4": { // labels
-        "fill": "black",
+        "fill": "#822",
         "alpha": 1
     },
     "5": { // shapes

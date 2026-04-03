@@ -11,6 +11,7 @@ This project is mostly AI free. Used gemini sparsely to discuss, setup input imp
 # simplified features
 
 - one can edit cells, but only one cell at a time, by clicking
+- (floors and masks draw larger blocks)
 
 # supported features
 
