@@ -47,7 +47,7 @@ export function drawExtension(ctx, size) {
     ctx.fillRect(xi, xy, xf, yf);
 }
 
-export function drawMap(ctx, offset, o, l, admin, range) {
+export function drawMap(ctx, offset, layers, l, admin, range) {
     const mat = MATERIALS[l];
     if (!mat) return;
     
@@ -121,6 +121,6 @@ export function drawMap(ctx, offset, o, l, admin, range) {
         ctx.restore();
     }
     
-    iterate(o, l, cb, range);
+    iterate(layers, l, cb, range);
     ctx.restore();
 }

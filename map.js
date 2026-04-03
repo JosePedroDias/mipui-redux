@@ -77,6 +77,9 @@ function parseKey(k) {
     }
 }
 
+// Internal WeakMap to store bounding boxes without polluting the map data
+const BBOXES = new WeakMap();
+
 export function process(o) {
     const limits = [
         [1000, -1000],
@@ -91,7 +94,7 @@ export function process(o) {
     }
 
     const keys = Object.keys(o.content);
-    o.layers = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
+    const layers = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
 
     function onValue(v) {
         if (typeof v !== 'object') {
@@ -127,12 +130,11 @@ export function process(o) {
         }
         
         const bbox = [x, y, ex, ey];
-        v._bbox = bbox;
+        BBOXES.set(v, bbox);
 
         for (let l in v) {
-            if (l.startsWith('_')) continue;
-            if (!o.layers[l]) o.layers[l] = [];
-            o.layers[l].push({ from, delta, bbox, v_l: v[l] });
+            if (!layers[l]) layers[l] = [];
+            layers[l].push({ from, delta, bbox, v_l: v[l] });
         }
     }
 
@@ -140,6 +142,8 @@ export function process(o) {
     o.props.b = limits[1][1];
     o.props.l = limits[0][0];
     o.props.r = limits[0][1];
+
+    return layers;
 }
 
 export function getOffsetAndSize(map) {
@@ -154,8 +158,8 @@ export function getOffsetAndSize(map) {
     return [offset, size];
 }
 
-export function iterate(o, l, cb, range) {
-    const list = o.layers[l];
+export function iterate(layers, l, cb, range) {
+    const list = layers[l];
     if (!list) return;
     
     for (let i = 0; i < list.length; i++) {

@@ -14,13 +14,46 @@ const LAYERS = {
 
 const ROTATIONS = [null, 'r90', 'r180', 'r270'];
 
+const IMAGES = [
+            'armor.svg',
+            'axe.svg',
+            'bag.svg',
+            'book.svg',
+            'bush.svg',
+            'coin.svg',
+            'fire.svg',
+            'fish.svg',
+            'grave.svg',
+            'helmet.svg',
+            'meat.svg',
+            'monster.svg',
+            'orc.svg',
+            'potion.svg',
+            'skull.svg',
+            'spell.svg',
+            'spider.svg',
+            'sword.svg',
+            'tomb.svg',
+            'trap.svg',
+            'treasure.svg',
+            'tree.svg',
+            'vase.svg',
+            'vial1.svg',
+            'vial2.svg',
+            'witch-hat.svg',
+        ];
+
+function imageToImagePath(f) {
+    return `assets/${f}`;
+}
+
 export class HUD {
     constructor(map, renderCb) {
         this.map = map;
         this.render = renderCb;
         this.selectedLayer = 1; // Default to Walls
         this.selectedRotationIndex = 0;
-        this.selectedImagePath = 'assets/wyvern.svg';
+        this.selectedImagePath = imageToImagePath(IMAGES[0]);
         this.selectEl = undefined;
         this.imageSelectEl = undefined;
         this.createUI();
@@ -69,35 +102,6 @@ export class HUD {
         this.imageSelectEl = imageSelect;
         imageSelect.style.marginLeft = '10px';
         imageSelect.style.display = 'none';
-        
-        const IMAGES = [
-            'armor.svg',
-            'axe.svg',
-            'bag.svg',
-            'book.svg',
-            'bush.svg',
-            'coin.svg',
-            'fire.svg',
-            'fish.svg',
-            'grave.svg',
-            'helmet.svg',
-            'meat.svg',
-            'monster.svg',
-            'orc.svg',
-            'potion.svg',
-            'skull.svg',
-            'spell.svg',
-            'spider.svg',
-            'sword.svg',
-            'tomb.svg',
-            'trap.svg',
-            'treasure.svg',
-            'tree.svg',
-            'vase.svg',
-            'vial1.svg',
-            'vial2.svg',
-            'witch-hat.svg',
-        ];
 
         IMAGES.forEach(img => {
             const opt = document.createElement('option');

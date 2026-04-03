@@ -30,14 +30,15 @@ let map = {
         "0,0": {}
     }
 }
+let layers = {};
 
 // Standard Mipui Z-order: Floors, Shapes, Elevation, Walls, Separators, Images, Text, GM, Mask
 const RENDER_ORDER = [0, 5, 6, 1, 3, 2, 4, 7, 8];
 
 async function go() {
-    map = await fetchMap('maps/layers_test.mipui');
+    //map = await fetchMap('maps/layers_test.mipui');
 
-    process(map);
+    layers = process(map);
 
     let W = window.innerWidth;
     let H = window.innerHeight;
@@ -56,7 +57,7 @@ async function go() {
     }
 
     const hud = admin ? new HUD(map, () => {
-        process(map);
+        layers = process(map);
         requestRender();
     }) : null;
 
@@ -104,7 +105,7 @@ async function go() {
         for (let l of RENDER_ORDER) {
             // Text layer (4) is always shown for admin, but can be hidden for clients
             if (l === 4 && !admin && !showText) continue;
-            drawMap(ctx, offset, map, l, admin, visibleRange);
+            drawMap(ctx, offset, layers, l, admin, visibleRange);
         }
         //drawGrid(ctx, size);
 
@@ -127,7 +128,7 @@ async function go() {
                 O[1] = ev.data.O[1];
                 if (ev.data.mapContent) {
                     map.content = ev.data.mapContent;
-                    process(map);
+                    layers = process(map);
                 }
                 if (ev.data.showText !== undefined) {
                     showText = ev.data.showText;
@@ -271,8 +272,8 @@ async function go() {
             const now = new Date();
             const ts = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
             const filename = `auto_${ts}.mipui`;
-            process(map); // to update size, ie, tblr props
-            const blob = new Blob([JSON.stringify(map, (k, v) => k === '_bbox' ? undefined : v)], {type: 'application/json'});
+            layers = process(map); // to update size, ie, tblr props
+            const blob = new Blob([JSON.stringify(map)], {type: 'application/json'});
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -290,7 +291,7 @@ async function go() {
                 const reader = new FileReader();
                 reader.onload = (re) => {
                     map = JSON.parse(re.target.result);
-                    process(map);
+                    layers = process(map);
                     if (hud) hud.map = map;
                     requestRender();
                 };
