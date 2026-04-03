@@ -1,0 +1,149 @@
+import { getBoundaryKeys, unserializeDeltaRange } from './map.js';
+
+const LAYERS = {
+    0: '0: floors',
+    1: '1: walls',
+    2: '2: images',
+    3: '3: separators',
+    4: '4: text',
+    5: '5: shapes',
+    6: '6: elevation',
+    7: '7: GM overlay',
+    8: '8: mask'
+};
+
+const ROTATIONS = [null, 'r90', 'r180', 'r270'];
+
+export class HUD {
+    constructor(map, renderCb) {
+        this.map = map;
+        this.render = renderCb;
+        this.selectedLayer = 1; // Default to Walls
+        this.selectedRotationIndex = 0;
+        this.selectEl = undefined;
+        this.createUI();
+    }
+
+    selectLayer(index) {
+        this.selectedLayer = index;
+        this.selectEl.value = index;
+    }
+
+    createUI() {
+        const hud = document.createElement('div');
+        hud.id = 'hud-ribbon';
+        
+        const label = document.createElement('label');
+        label.innerText = 'layer: ';
+        hud.appendChild(label);
+
+        const select = document.createElement('select');
+        this.selectEl = select;
+        Object.entries(LAYERS).forEach(([id, name]) => {
+            const opt = document.createElement('option');
+            opt.value = id;
+            opt.innerText = name;
+            if (id == this.selectedLayer) opt.selected = true;
+            select.appendChild(opt);
+        });
+
+        select.onchange = (e) => {
+            this.selectedLayer = parseInt(e.target.value);
+        };
+        hud.appendChild(select);
+
+        // Rotation Button
+        const rotBtn = document.createElement('button');
+        rotBtn.id = 'rotation-btn';
+        rotBtn.innerText = 'Rotate: 0°';
+        rotBtn.style.marginLeft = '15px';
+        rotBtn.onclick = () => {
+            this.selectedRotationIndex = (this.selectedRotationIndex + 1) % ROTATIONS.length;
+            const deg = this.selectedRotationIndex * 90;
+            rotBtn.innerText = `Rotate: ${deg}°`;
+        };
+        hud.appendChild(rotBtn);
+
+        document.body.appendChild(hud);
+    }
+
+    _unsetCell(key) {
+        const cell = this.map.content[key] || {};
+        delete cell[this.selectedLayer];
+    }
+
+    _setCell(key, layerContent) {
+        const cell = this.map.content[key] || {};
+        cell[this.selectedLayer] = layerContent;
+        this.map.content[key] = cell;
+        this._updateLimits(unserializeDeltaRange(key));
+    }
+
+    _updateLimits({ x, y, dx, dy }) {
+        const x1 = x + dx;
+        const y1 = y + dy;
+        this.map.props.l = Math.min(this.map.props.l, x);
+        this.map.props.t = Math.min(this.map.props.t, y);
+        this.map.props.r = Math.max(this.map.props.r, x1);
+        this.map.props.b = Math.max(this.map.props.b, y1);
+        /*console.log({
+            l: this.map.props.l,
+            r: this.map.props.r,
+            t: this.map.props.t,
+            b: this.map.props.b,
+        });*/
+    }
+
+    toggleCell(key, { x, y, dx, dy }) {
+        const cell = this.map.content[key] || {};
+        const layerContent = cell[this.selectedLayer];
+        const rotation = ROTATIONS[this.selectedRotationIndex];
+        const isBigCell = dx === 0 && dy === 0 && [0, 8].includes(this.selectedLayer);
+
+        if (this.selectedLayer === 4) {
+            // text Layer
+            const currentText = layerContent ? layerContent.t : "";
+            const newText = prompt("Enter text (leave empty to remove):", currentText);
+            
+            if (newText === null) return; // cancelled
+            if (newText.trim() === "") {
+                delete cell[this.selectedLayer];
+            } else {
+                cell[this.selectedLayer] = { k: 0, v: 0, t: newText, r: rotation };
+            }
+        } else if (layerContent) {
+            // toggle off
+            delete cell[this.selectedLayer];
+            if (isBigCell) {
+                for (let k of getBoundaryKeys({ x, y })) {
+                    this._unsetCell(k);
+                }
+            }
+        } else {
+            // toggle on
+            let layerContent = { k: 0, v: 0 };
+            if (rotation) layerContent.r = rotation;
+            
+            if (this.selectedLayer === 2) {
+                layerContent.i = 'assets/wyvern.svg';
+            }
+            cell[this.selectedLayer] = layerContent;
+
+            this._updateLimits({ x, y, dx, dy });
+
+            if (isBigCell) {
+                for (let k of getBoundaryKeys({ x, y })) {
+                    this._setCell(k, structuredClone(layerContent));
+                }
+            }
+        }
+
+        if (Object.keys(cell).length === 0) {
+            delete this.map.content[key];
+        } else {
+            this.map.content[key] = cell;
+        }
+
+        this.render();
+    }
+}
