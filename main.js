@@ -45,7 +45,20 @@ async function go() {
     const canvasEl = createCanvas(W, H);
     const ctx = canvasEl.getContext('2d');
 
-    const hud = admin ? new HUD(map, render) : null;
+    let renderPending = false;
+    function requestRender() {
+        if (renderPending) return;
+        renderPending = true;
+        requestAnimationFrame(() => {
+            render();
+            renderPending = false;
+        });
+    }
+
+    const hud = admin ? new HUD(map, () => {
+        process(map);
+        requestRender();
+    }) : null;
 
     function render() {
         const [offset, size] = getOffsetAndSize(map);
@@ -114,23 +127,24 @@ async function go() {
                 O[1] = ev.data.O[1];
                 if (ev.data.mapContent) {
                     map.content = ev.data.mapContent;
+                    process(map);
                 }
                 if (ev.data.showText !== undefined) {
                     showText = ev.data.showText;
                 }
-                render();
+                requestRender();
             }
         });
     }
 
-    render();
+    requestRender();
 
     window.addEventListener('resize', () => {
         W = window.innerWidth;
         H = window.innerHeight;
         canvasEl.width = W;
         canvasEl.height = H;
-        render();
+        requestRender();
     });
 
     // dx and dy aren't coords, but deltas!
@@ -199,14 +213,14 @@ async function go() {
             O[1] += dy / Z;
             lastTouchX = ev.touches[0].clientX;
             lastTouchY = ev.touches[0].clientY;
-            render();
+            requestRender();
         } else if (ev.touches.length === 2) {
             const currentDist = Math.hypot(
                 ev.touches[0].clientX - ev.touches[1].clientX,
                 ev.touches[0].clientY - ev.touches[1].clientY
             );
             Z = initialZoom * (currentDist / initialPinchDist);
-            render();
+            requestRender();
         }
     }, { passive: false });
 
@@ -231,7 +245,7 @@ async function go() {
             O[0] -= ev.deltaX / Z;
             O[1] -= ev.deltaY / Z;
         }
-        render();
+        requestRender();
     }, { passive: false });
 
     document.body.addEventListener('keydown', (ev) => {
@@ -244,7 +258,7 @@ async function go() {
         else if (k === 'x') Z *= 1/zoomMult;
         else if (k === 't') {
             showText = !showText;
-            render();
+            requestRender();
         }
         else if (k === 'w' && admin) {
             const url = new URL(window.location.href);
@@ -278,7 +292,7 @@ async function go() {
                     map = JSON.parse(re.target.result);
                     process(map);
                     if (hud) hud.map = map;
-                    render();
+                    requestRender();
                 };
                 reader.readAsText(file);
             };
@@ -296,7 +310,7 @@ async function go() {
         else return;
         ev.preventDefault();
         ev.stopPropagation();
-        render();
+        requestRender();
     });
 }
 

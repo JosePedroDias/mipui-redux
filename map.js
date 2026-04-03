@@ -77,24 +77,6 @@ function parseKey(k) {
     }
 }
 
-export function updateBBox(o, k) {
-    const v = o.content[k];
-    if (!v) return;
-    let [from, to] = parseKey(k);
-    let [x, y] = from;
-    let [x1, y1] = to || from;
-    let ex = x1;
-    let ey = y1;
-    for (let l in v) {
-        if (v[l] && typeof v[l] === 'object' && v[l].e) {
-            const [nex, ney] = unserializeCoords(v[l].e);
-            if (nex > ex) ex = nex;
-            if (ney > ey) ey = ney;
-        }
-    }
-    v._bbox = [x, y, ex, ey];
-}
-
 export function process(o) {
     const limits = [
         [1000, -1000],
@@ -109,6 +91,7 @@ export function process(o) {
     }
 
     const keys = Object.keys(o.content);
+    o.layers = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [], 8: [] };
 
     function onValue(v) {
         if (typeof v !== 'object') {
@@ -118,18 +101,39 @@ export function process(o) {
     }
 
     for (let k of keys) {
-        let [from, to] = parseKey(k);
-        updateLimits(from);
-        if (to) {
-            updateLimits(to);
-        }
         let v = o.content[k];
         if (Array.isArray(v)) {
             v = arrayToObject(v);
             o.content[k] = v;
         }
         onValue(v);
-        updateBBox(o, k);
+
+        let [from, to] = parseKey(k);
+        updateLimits(from);
+        if (to) updateLimits(to);
+
+        let [x, y] = from;
+        let [x1, y1] = to || from;
+        let delta = to ? fromToToCoors(from, to) : undefined;
+        
+        let ex = x1;
+        let ey = y1;
+        for (let l in v) {
+            if (v[l] && typeof v[l] === 'object' && v[l].e) {
+                const [nex, ney] = unserializeCoords(v[l].e);
+                if (nex > ex) ex = nex;
+                if (ney > ey) ey = ney;
+            }
+        }
+        
+        const bbox = [x, y, ex, ey];
+        v._bbox = bbox;
+
+        for (let l in v) {
+            if (l.startsWith('_')) continue;
+            if (!o.layers[l]) o.layers[l] = [];
+            o.layers[l].push({ from, delta, bbox, v_l: v[l] });
+        }
     }
 
     o.props.t = limits[1][0];
@@ -150,24 +154,18 @@ export function getOffsetAndSize(map) {
     return [offset, size];
 }
 
-export function iterate(o, cb, range) {
-    const keys = Object.keys(o.content);
-    for (let k of keys) {
-        const v = o.content[k];
-        if (range && !v._bbox) {
-            updateBBox(o, k);
-        }
-        if (range && v._bbox) {
-            const [x, y, ex, ey] = v._bbox;
+export function iterate(o, l, cb, range) {
+    const list = o.layers[l];
+    if (!list) return;
+    
+    for (let i = 0; i < list.length; i++) {
+        const entry = list[i];
+        if (range) {
+            const [x, y, ex, ey] = entry.bbox;
             if (ex < range.minX || x > range.maxX || ey < range.minY || y > range.maxY) {
                 continue;
             }
         }
-        let [from, to] = parseKey(k);
-        let delta;
-        if (to) {
-            delta = fromToToCoors(from, to);
-        }
-        cb(from, delta, v);
+        cb(entry.from, entry.delta, entry.v_l);
     }
 }

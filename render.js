@@ -62,7 +62,7 @@ export function drawMap(ctx, offset, o, l, admin, range) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    function cb([ix, iy], delta, v) {
+    function cb([ix, iy], delta, vv) {
         let xx = 0;
         let yy = 0;
         if (delta) {
@@ -70,7 +70,6 @@ export function drawMap(ctx, offset, o, l, admin, range) {
             yy = delta[1];
         }
 
-        let vv = v[l];
         if (vv === undefined || !('k' in vv) || 's' in vv) return;
 
         const mix = ix - offset[0];
@@ -122,6 +121,6 @@ export function drawMap(ctx, offset, o, l, admin, range) {
         ctx.restore();
     }
     
-    iterate(o, cb, range);
+    iterate(o, l, cb, range);
     ctx.restore();
 }
