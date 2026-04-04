@@ -60,12 +60,13 @@ A cell with `s` is to skip rendering. One can use the reference to edit the othe
 
 # cell values
 
-- k - 
-- v - 
+- k - kind (different base shape/geometry)
+- v - variant/color tint?
 - t - text label contents
-- i - image path
+- i - image path*
 - s - reference to multicell origin
 - e - end cell. defines a multicell
+- r - "r90" | "r180" " | "r270" | "m"*
 
 # props
 
@@ -73,9 +74,42 @@ A cell with `s` is to skip rendering. One can use the reference to edit the othe
 - b - y1 highest Y cell coordinate
 - l - x0 leftmost cell coordinate
 - r - x1 rightmost cell coordinate
-- h - ???
+- h - ???*
 
 - n - map name
+
+## separators
+
+- single door  { k: 0, v: 0 }
+- double door 
+- window       { k: 1, v: 0 }
+- bars
+- fence
+
+## elevations
+
+- horizontal stairs   { k: 0, v: 0 }
+- ascending left      { k: 0, v: 1 }
+- spiral stairs       { k: 2, v: 0 }
+
+## shapes
+
+shapes
+- square  { k: 0, v: 3, c: 0 }
+- circle
+- diamond
+
+colors (v)*
+- green  { k: 0, v: 0, c: 0 }
+- brown
+- blue
+- red     { k: 0, v: 3, c: 0 }
+- orange  { k: 0, v: 5, c: 0 }
+- white
+- black
+
+
+* - unsupported by me
 
 # other data
 

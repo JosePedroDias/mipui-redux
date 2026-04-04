@@ -1,5 +1,15 @@
-import { S, B, F, MATERIALS } from './constants.js';
+import { S, B, F, MATERIALS, COLOR_VARIANTS } from './constants.js';
 import { iterate, unserializeCoords } from './map.js';
+
+let _tintCanvas = null;
+function getTintCanvas(w, h) {
+    if (!_tintCanvas) {
+        _tintCanvas = document.createElement('canvas');
+    }
+    _tintCanvas.width = w;
+    _tintCanvas.height = h;
+    return _tintCanvas;
+}
 
 const images = {};
 function getImage(path) {
@@ -103,10 +113,30 @@ export function drawMap(ctx, offset, layers, l, admin, range) {
         ctx.translate(x + dx / 2, y + dy / 2);
         if (angle !== 0) ctx.rotate(angle);
 
+        // Apply per-cell color variant for floors (0) and shapes (5)
+        if ((l === 0 || l === 5) && vv.v !== undefined && COLOR_VARIANTS[vv.v]) {
+            ctx.fillStyle = COLOR_VARIANTS[vv.v];
+        }
+
         if (vv.i) {
             const img = getImage(vv.i);
             if (img.complete) {
-                ctx.drawImage(img, -dx / 2, -dy / 2, dx, dy);
+                if (vv.v > 0 && COLOR_VARIANTS[vv.v]) {
+                    // Draw image + tint on an offscreen canvas to avoid bleeding onto other pixels
+                    const offscreen = getTintCanvas(dx, dy);
+                    const octx = offscreen.getContext('2d');
+                    octx.clearRect(0, 0, dx, dy);
+                    octx.drawImage(img, 0, 0, dx, dy);
+                    octx.globalCompositeOperation = 'source-atop';
+                    octx.globalAlpha = 0.6;
+                    octx.fillStyle = COLOR_VARIANTS[vv.v];
+                    octx.fillRect(0, 0, dx, dy);
+                    octx.globalCompositeOperation = 'source-over';
+                    octx.globalAlpha = 1;
+                    ctx.drawImage(offscreen, -dx / 2, -dy / 2);
+                } else {
+                    ctx.drawImage(img, -dx / 2, -dy / 2, dx, dy);
+                }
             }
         } else if ('t' in vv) {
             ctx.font = `${S/2}px sans-serif`;
@@ -115,6 +145,20 @@ export function drawMap(ctx, offset, layers, l, admin, range) {
             if (w > dx) sz = S/2 * dx/w;
             ctx.font = `${sz}px sans-serif`;
             ctx.fillText(vv.t, 0, 0);
+        } else if (l === 5 && vv.k === 1) {
+            // Circle shape
+            ctx.beginPath();
+            ctx.arc(0, 0, Math.min(dx, dy) / 2, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (l === 5 && vv.k === 2) {
+            // Diamond shape
+            ctx.beginPath();
+            ctx.moveTo(0, -dy / 2);
+            ctx.lineTo(dx / 2, 0);
+            ctx.lineTo(0, dy / 2);
+            ctx.lineTo(-dx / 2, 0);
+            ctx.closePath();
+            ctx.fill();
         } else {
             ctx.fillRect(-dx / 2, -dy / 2, dx, dy);
         }

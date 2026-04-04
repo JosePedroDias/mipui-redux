@@ -4,6 +4,22 @@ export const F = 2;      // extra bleed-prevention for fog of war drawing
 
 export const BG_COLOR = '#222';
 
+export const COLOR_VARIANTS = [
+    'black',
+    'red',
+    'green',
+    'blue',
+    'yellow',
+    'cyan',
+    'magenta',
+];
+
+export const SHAPES = [
+    'rect',
+    'circle',
+    'diamond',
+];
+
 export const MATERIALS = {
     "0": { // floors
         "fill": "white",

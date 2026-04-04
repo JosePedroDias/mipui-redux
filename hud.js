@@ -1,4 +1,5 @@
 import { getBoundaryKeys, unserializeDeltaRange } from './map.js';
+import { COLOR_VARIANTS, SHAPES } from './constants.js';
 
 const LAYERS = {
     0: '0: floors',
@@ -15,33 +16,33 @@ const LAYERS = {
 const ROTATIONS = [null, 'r90', 'r180', 'r270'];
 
 const IMAGES = [
-            'armor.svg',
-            'axe.svg',
-            'bag.svg',
-            'book.svg',
-            'bush.svg',
-            'coin.svg',
-            'fire.svg',
-            'fish.svg',
-            'grave.svg',
-            'helmet.svg',
-            'meat.svg',
-            'monster.svg',
-            'orc.svg',
-            'potion.svg',
-            'skull.svg',
-            'spell.svg',
-            'spider.svg',
-            'sword.svg',
-            'tomb.svg',
-            'trap.svg',
-            'treasure.svg',
-            'tree.svg',
-            'vase.svg',
-            'vial1.svg',
-            'vial2.svg',
-            'witch-hat.svg',
-        ];
+    'armor.svg',
+    'axe.svg',
+    'bag.svg',
+    'book.svg',
+    'bush.svg',
+    'coin.svg',
+    'fire.svg',
+    'fish.svg',
+    'grave.svg',
+    'helmet.svg',
+    'meat.svg',
+    'monster.svg',
+    'orc.svg',
+    'potion.svg',
+    'skull.svg',
+    'spell.svg',
+    'spider.svg',
+    'sword.svg',
+    'tomb.svg',
+    'trap.svg',
+    'treasure.svg',
+    'tree.svg',
+    'vase.svg',
+    'vial1.svg',
+    'vial2.svg',
+    'witch-hat.svg',
+];
 
 function imageToImagePath(f) {
     return `assets/${f}`;
@@ -54,8 +55,12 @@ export class HUD {
         this.selectedLayer = 1; // Default to Walls
         this.selectedRotationIndex = 0;
         this.selectedImagePath = imageToImagePath(IMAGES[0]);
+        this.selectedColorIndex = 0;
+        this.selectedShapeIndex = 0;
         this.selectEl = undefined;
         this.imageSelectEl = undefined;
+        this.colorSelectEl = undefined;
+        this.shapeSelectEl = undefined;
         this.nameInputEl = undefined;
         this.createUI();
     }
@@ -63,15 +68,17 @@ export class HUD {
     selectLayer(index) {
         this.selectedLayer = index;
         this.selectEl.value = index;
-        this._updateImageSelectVisibility();
+        this._updateSelectVisibility();
     }
 
-    _updateImageSelectVisibility() {
-        if (this.selectedLayer === 2) {
-            this.imageSelectEl.style.display = 'inline-block';
-        } else {
-            this.imageSelectEl.style.display = 'none';
-        }
+    _updateSelectVisibility() {
+        const isImages = this.selectedLayer === 2;
+        const isColorLayer = this.selectedLayer === 0 || this.selectedLayer === 2 || this.selectedLayer === 5;
+        const isShapes = this.selectedLayer === 5;
+
+        this.imageSelectEl.style.display = isImages ? 'inline-block' : 'none';
+        this.colorSelectEl.style.display = isColorLayer ? 'inline-block' : 'none';
+        this.shapeSelectEl.style.display = isShapes ? 'inline-block' : 'none';
     }
 
     createUI() {
@@ -94,7 +101,7 @@ export class HUD {
 
         select.onchange = (e) => {
             this.selectedLayer = parseInt(e.target.value);
-            this._updateImageSelectVisibility();
+            this._updateSelectVisibility();
         };
         hud.appendChild(select);
 
@@ -116,6 +123,46 @@ export class HUD {
             this.selectedImagePath = e.target.value;
         };
         hud.appendChild(imageSelect);
+
+        // Color Selector (for floors and shapes layers)
+        const colorSelect = document.createElement('select');
+        this.colorSelectEl = colorSelect;
+        colorSelect.style.marginLeft = '10px';
+        colorSelect.style.display = 'none';
+
+        COLOR_VARIANTS.forEach((color, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.innerText = color;
+            opt.style.backgroundColor = color;
+            opt.style.color = (color === 'black') ? 'white' : 'black';
+            if (i === this.selectedColorIndex) opt.selected = true;
+            colorSelect.appendChild(opt);
+        });
+
+        colorSelect.onchange = (e) => {
+            this.selectedColorIndex = parseInt(e.target.value);
+        };
+        hud.appendChild(colorSelect);
+
+        // Shape Selector (for shapes layer only)
+        const shapeSelect = document.createElement('select');
+        this.shapeSelectEl = shapeSelect;
+        shapeSelect.style.marginLeft = '10px';
+        shapeSelect.style.display = 'none';
+
+        SHAPES.forEach((shape, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.innerText = shape;
+            if (i === this.selectedShapeIndex) opt.selected = true;
+            shapeSelect.appendChild(opt);
+        });
+
+        shapeSelect.onchange = (e) => {
+            this.selectedShapeIndex = parseInt(e.target.value);
+        };
+        hud.appendChild(shapeSelect);
 
         // Rotation Button
         const rotBtn = document.createElement('button');
@@ -215,6 +262,12 @@ export class HUD {
             
             if (this.selectedLayer === 2) {
                 layerContent.i = this.selectedImagePath;
+            }
+            if (this.selectedLayer === 0 || this.selectedLayer === 2 || this.selectedLayer === 5) {
+                layerContent.v = this.selectedColorIndex;
+            }
+            if (this.selectedLayer === 5) {
+                layerContent.k = this.selectedShapeIndex;
             }
             cell[this.selectedLayer] = layerContent;
 
