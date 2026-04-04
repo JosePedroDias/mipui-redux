@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <line x1="10" y1="0" x2="10" y2="100" stroke="black" stroke-width="4"/>
+  <line x1="25" y1="0" x2="25" y2="100" stroke="black" stroke-width="4"/>
+  <line x1="40" y1="0" x2="40" y2="100" stroke="black" stroke-width="4"/>
+  <line x1="55" y1="0" x2="55" y2="100" stroke="black" stroke-width="4"/>
+  <line x1="70" y1="0" x2="70" y2="100" stroke="black" stroke-width="4"/>
+  <line x1="85" y1="0" x2="85" y2="100" stroke="black" stroke-width="4"/>
+</svg>

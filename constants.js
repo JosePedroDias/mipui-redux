@@ -12,6 +12,7 @@ export const COLOR_VARIANTS = [
     'yellow',
     'cyan',
     'magenta',
+    'white',
 ];
 
 export const SHAPES = [
@@ -20,13 +21,19 @@ export const SHAPES = [
     'diamond',
 ];
 
+export const ELEVATIONS = [
+    'horizontal',
+    'ascending',
+    'spiral',
+];
+
 export const MATERIALS = {
     "0": { // floors
         "fill": "white",
         "alpha": 1
     },
     "1": { // walls
-        "fill": "#223",
+        "fill": "#779",
         "alpha": 1,
     },
     "2": { // images
@@ -46,8 +53,8 @@ export const MATERIALS = {
         "alpha": 1
     },
     "6": { // stairs/elevation
-        "fill": "blue",
-        "alpha": 0.5
+        "fill": "black",
+        "alpha": 0.75
     },
     "7": { // GM Overlay
         "fill": "yellow",

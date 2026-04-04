@@ -1,5 +1,5 @@
 import { getBoundaryKeys, unserializeDeltaRange } from './map.js';
-import { COLOR_VARIANTS, SHAPES } from './constants.js';
+import { COLOR_VARIANTS, SHAPES, ELEVATIONS } from './constants.js';
 
 const LAYERS = {
     0: '0: floors',
@@ -52,15 +52,17 @@ export class HUD {
     constructor(map, renderCb) {
         this.map = map;
         this.render = renderCb;
-        this.selectedLayer = 1; // Default to Walls
+        this.selectedLayer = 0; // Default to floors
         this.selectedRotationIndex = 0;
         this.selectedImagePath = imageToImagePath(IMAGES[0]);
         this.selectedColorIndex = 0;
         this.selectedShapeIndex = 0;
+        this.selectedElevationIndex = 0;
         this.selectEl = undefined;
         this.imageSelectEl = undefined;
         this.colorSelectEl = undefined;
         this.shapeSelectEl = undefined;
+        this.elevationSelectEl = undefined;
         this.nameInputEl = undefined;
         this.createUI();
     }
@@ -75,10 +77,12 @@ export class HUD {
         const isImages = this.selectedLayer === 2;
         const isColorLayer = this.selectedLayer === 0 || this.selectedLayer === 2 || this.selectedLayer === 5;
         const isShapes = this.selectedLayer === 5;
+        const isElevation = this.selectedLayer === 6;
 
         this.imageSelectEl.style.display = isImages ? 'inline-block' : 'none';
         this.colorSelectEl.style.display = isColorLayer ? 'inline-block' : 'none';
         this.shapeSelectEl.style.display = isShapes ? 'inline-block' : 'none';
+        this.elevationSelectEl.style.display = isElevation ? 'inline-block' : 'none';
     }
 
     createUI() {
@@ -128,7 +132,7 @@ export class HUD {
         const colorSelect = document.createElement('select');
         this.colorSelectEl = colorSelect;
         colorSelect.style.marginLeft = '10px';
-        colorSelect.style.display = 'none';
+        //colorSelect.style.display = 'none';
 
         COLOR_VARIANTS.forEach((color, i) => {
             const opt = document.createElement('option');
@@ -163,6 +167,25 @@ export class HUD {
             this.selectedShapeIndex = parseInt(e.target.value);
         };
         hud.appendChild(shapeSelect);
+
+        // Elevation Selector (for elevation layer only)
+        const elevationSelect = document.createElement('select');
+        this.elevationSelectEl = elevationSelect;
+        elevationSelect.style.marginLeft = '10px';
+        elevationSelect.style.display = 'none';
+
+        ELEVATIONS.forEach((elev, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.innerText = elev;
+            if (i === this.selectedElevationIndex) opt.selected = true;
+            elevationSelect.appendChild(opt);
+        });
+
+        elevationSelect.onchange = (e) => {
+            this.selectedElevationIndex = parseInt(e.target.value);
+        };
+        hud.appendChild(elevationSelect);
 
         // Rotation Button
         const rotBtn = document.createElement('button');
@@ -268,6 +291,9 @@ export class HUD {
             }
             if (this.selectedLayer === 5) {
                 layerContent.k = this.selectedShapeIndex;
+            }
+            if (this.selectedLayer === 6) {
+                layerContent.k = this.selectedElevationIndex;
             }
             cell[this.selectedLayer] = layerContent;
 

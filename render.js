@@ -159,6 +159,42 @@ export function drawMap(ctx, offset, layers, l, admin, range) {
             ctx.lineTo(-dx / 2, 0);
             ctx.closePath();
             ctx.fill();
+        } else if (l === 6 && (vv.k === 0 || vv.k === 1)) {
+            // Horizontal stairs (k=0) or ascending stairs (k=1)
+            const steps = 6;
+            const gap = dx / steps;
+            ctx.strokeStyle = ctx.fillStyle;
+            ctx.lineWidth = 2;
+            for (let s = 0; s < steps; s++) {
+                const sx = -dx / 2 + gap * (s + 0.5);
+                const halfH = dy / 2;
+                // For ascending, shrink line height from 100% to ~33%
+                const t = vv.k === 1 ? 1 - (s / (steps - 1)) * 0.5 : 1;
+                ctx.beginPath();
+                ctx.moveTo(sx, -halfH * t);
+                ctx.lineTo(sx, halfH * t);
+                ctx.stroke();
+            }
+        } else if (l === 6 && vv.k === 2) {
+            // Spiral stairs: 270-degree arc with radiating lines
+            const r = Math.min(dx, dy) / 2 - 2;
+            ctx.strokeStyle = ctx.fillStyle;
+            ctx.lineWidth = 2;
+            // Arc from 90° to 360° (bottom, left, top, right)
+            ctx.beginPath();
+            ctx.arc(0, 0, r, Math.PI / 2, 0, true);
+            ctx.stroke();
+            // Radiating stair lines
+            const startAngle = Math.PI / 2;
+            const sweepAngle = -(Math.PI * 3) / 2;
+            const lines = 7;
+            for (let s = 0; s < lines; s++) {
+                const a = startAngle + sweepAngle * (s / (lines - 1));
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                ctx.stroke();
+            }
         } else {
             ctx.fillRect(-dx / 2, -dy / 2, dx, dy);
         }

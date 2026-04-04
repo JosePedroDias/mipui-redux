@@ -17,7 +17,7 @@ This project is mostly AI free. Used gemini sparsely to discuss, setup input imp
 
 - simplified rendering of all layers
 - very simple
-- multi-cell rendering yet to be confirmed for correctness
+- multi-cell rendering yet to be confirmed for correctness (rendered but not creatable ATM)
 
 # different takes from mipui
 
